@@ -4,12 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>pit-box</title>
+  <link rel="stylesheet" href="/_portfolio/theme.css">
+  <script src="/_portfolio/theme.js"></script>
+  <script src="/_portfolio/chrome.js" defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #0d1117;
-      color: #c9d1d9;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      font-size: var(--font-size, 100%);
+      min-height: 100vh;
+    }
+    .pb-home {
       min-height: 100vh;
       padding: 20px 16px;
       padding-top: max(20px, calc(env(safe-area-inset-top) + 8px));
@@ -19,26 +26,26 @@
     header h1 {
       font-size: 20px;
       font-weight: 600;
-      color: #e6edf3;
-      font-family: ui-monospace, monospace;
+      color: var(--text);
+      font-family: var(--mono, ui-monospace, monospace);
     }
-    .dot { width: 8px; height: 8px; background: #3fb950; border-radius: 50%; flex-shrink: 0; }
+    .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; flex-shrink: 0; }
     .env-badge {
       display: none;
       padding: 2px 8px;
       border-radius: 4px;
       font-size: 11px;
-      font-family: ui-monospace, monospace;
+      font-family: var(--mono, ui-monospace, monospace);
       text-transform: uppercase;
       letter-spacing: 0.07em;
       font-weight: 700;
       flex-shrink: 0;
     }
-    .env-prod { background: #0d2818; color: #3fb950; border: 1px solid #2ea043; }
-    .env-dev  { background: #2a1f00; color: #e3b341; border: 1px solid #9e6a03; }
+    .env-prod { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+    .env-dev  { background: var(--yellow-dim); color: var(--yellow); border: 1px solid var(--yellow); }
     .env-switch {
       font-size: 12px;
-      color: #58a6ff;
+      color: var(--accent);
       text-decoration: none;
       margin-left: 6px;
       flex-shrink: 0;
@@ -51,14 +58,14 @@
       margin-bottom: 18px;
     }
     .stat-card {
-      background: #161b22;
-      border: 1px solid #30363d;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
     }
     .stat-label {
       font-size: 11px;
-      color: #8b949e;
+      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-bottom: 6px;
@@ -66,8 +73,8 @@
     .stat-value {
       font-size: 24px;
       font-weight: 700;
-      color: #e6edf3;
-      font-family: ui-monospace, monospace;
+      color: var(--text);
+      font-family: var(--mono, ui-monospace, monospace);
     }
     .btn {
       display: block;
@@ -84,10 +91,10 @@
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-    .btn-green { background: #238636; border: 1px solid #2ea043; color: #fff; }
-    .btn-green:active { background: #2ea043; }
-    .btn-gray  { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; }
-    .btn-gray:active  { background: #2d333b; }
+    .btn-green { background: var(--accent); border: 1px solid var(--accent); color: var(--accent-ink); }
+    .btn-green:active { background: var(--accent-dim); color: var(--text); }
+    .btn-gray  { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+    .btn-gray:active  { background: var(--accent-dim); }
     /* Two-column grid used for action, launch, service, and tool button groups. */
     .btn-row {
       display: grid;
@@ -108,12 +115,12 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #8b949e;
+      color: var(--muted);
     }
     .section-count {
       font-size: 11px;
-      color: #8b949e;
-      font-family: ui-monospace, monospace;
+      color: var(--muted);
+      font-family: var(--mono, ui-monospace, monospace);
     }
     .win-grid,
     .term-grid {
@@ -127,33 +134,33 @@
     }
     .win-card,
     .term-card {
-      background: #161b22;
-      border: 1px solid #30363d;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-    .win-card.active { background: #0d1f0e; border-color: #3fb950; }
-    .win-card.bell   { background: #1a1400; border-color: #d29922; }
+    .win-card.active { background: var(--green-dim); border-color: var(--green); }
+    .win-card.bell   { background: var(--yellow-dim); border-color: var(--yellow); }
     .win-card.stale  { opacity: 0.45; }
     .win-live,
     .term-live {
       text-align: center;
       padding: 6px 4px 0;
       font-size: 10px;
-      color: #3fb950;
-      font-family: ui-monospace, monospace;
+      color: var(--green);
+      font-family: var(--mono, ui-monospace, monospace);
       letter-spacing: 0.04em;
     }
-    .win-live.s-run   { color: #58a6ff; }
-    .win-live.s-bell  { color: #d29922; }
-    .win-live.s-stale { color: #484f58; }
+    .win-live.s-run   { color: var(--accent); }
+    .win-live.s-bell  { color: var(--yellow); }
+    .win-live.s-stale { color: var(--muted); }
     .win-cmd {
       text-align: center;
       font-size: 9px;
-      color: #58a6ff;
-      font-family: ui-monospace, monospace;
+      color: var(--accent);
+      font-family: var(--mono, ui-monospace, monospace);
       padding: 0 4px 4px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -165,61 +172,61 @@
       flex-wrap: wrap;
       align-items: center;
       font-size: 11px;
-      font-family: ui-monospace, monospace;
+      font-family: var(--mono, ui-monospace, monospace);
       margin-bottom: 8px;
       min-height: 16px;
     }
-    .ov-run   { color: #58a6ff; }
-    .ov-bell  { color: #d29922; }
-    .ov-stale { color: #484f58; }
-    .ov-sep   { color: #30363d; }
+    .ov-run   { color: var(--accent); }
+    .ov-bell  { color: var(--yellow); }
+    .ov-stale { color: var(--muted); }
+    .ov-sep   { color: var(--border); }
     .win-open,
     .term-window {
       display: block;
       padding: 8px 8px 6px;
       text-align: center;
       text-decoration: none;
-      color: #58a6ff;
-      font-family: ui-monospace, monospace;
+      color: var(--accent);
+      font-family: var(--mono, ui-monospace, monospace);
       font-size: 22px;
       font-weight: 700;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-    .term-window { color: #e6edf3; }
-    .win-card.active .win-open { color: #79c0ff; }
-    .win-open:active { background: #1c2128; }
+    .term-window { color: var(--text); }
+    .win-card.active .win-open { color: var(--green); }
+    .win-open:active { background: var(--surface2); }
     .win-name,
     .term-name,
     .term-session {
       text-align: center;
       font-size: 10px;
-      color: #8b949e;
-      font-family: ui-monospace, monospace;
+      color: var(--muted);
+      font-family: var(--mono, ui-monospace, monospace);
       padding: 0 4px 6px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .term-session { color: #484f58; }
-    .win-card.active .win-name { color: #8b949e; }
+    .term-session { color: var(--muted); }
+    .win-card.active .win-name { color: var(--text); }
     .win-kill {
       display: block;
       padding: 7px;
       text-align: center;
       background: transparent;
       border: none;
-      border-top: 1px solid #21262d;
-      color: #484f58;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
       font-size: 11px;
       cursor: pointer;
       width: 100%;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-    .win-kill:active { color: #f85149; background: #200a0a; }
+    .win-kill:active { color: var(--red); background: var(--red-dim); }
     .empty {
-      color: #484f58;
+      color: var(--muted);
       font-size: 14px;
       text-align: center;
       padding: 20px 0;
@@ -227,6 +234,7 @@
   </style>
 </head>
 <body>
+  <main class="pb-home">
   <header>
     <div class="dot"></div>
     <h1>pit-box</h1>
@@ -305,7 +313,7 @@
     <div id="svc-grid" class="btn-row">
       <button class="btn btn-green" data-rebuild="smart" style="grid-column:1/-1">deploy</button>
       <details style="grid-column:1/-1">
-        <summary style="cursor:pointer;color:#8b949e;font-size:12px;padding:4px 0;user-select:none">advanced</summary>
+        <summary style="cursor:pointer;color:var(--muted);font-size:12px;padding:4px 0;user-select:none">advanced</summary>
         <div class="btn-row" style="margin-top:8px;margin-bottom:0">
           <button class="btn btn-gray" data-rebuild="ttyd">rebuild ttyd</button>
           <button class="btn btn-gray" data-rebuild="api">rebuild api</button>
@@ -330,21 +338,22 @@
       <button class="btn btn-gray" data-task="render-configs">render configs</button>
       <button class="btn btn-gray" data-task="package-client" style="grid-column:1/-1">package client</button>
     </div>
-    <pre id="task-output" style="display:none;margin-top:10px;font-size:11px;font-family:ui-monospace,monospace;color:#8b949e;background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:8px;max-height:200px;overflow-y:auto;white-space:pre-wrap;word-break:break-word"></pre>
+    <pre id="task-output" style="display:none;margin-top:10px;font-size:11px;font-family:var(--mono,ui-monospace,monospace);color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;max-height:200px;overflow-y:auto;white-space:pre-wrap;word-break:break-word"></pre>
   </div>
 
   <div id="rebuild-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
-    <div style="background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;width:100%;max-width:320px">
-      <div id="modal-label" style="font-size:13px;font-weight:600;color:#e6edf3;font-family:ui-monospace,monospace;margin-bottom:14px"></div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;width:100%;max-width:320px">
+      <div id="modal-label" style="font-size:13px;font-weight:600;color:var(--text);font-family:var(--mono,ui-monospace,monospace);margin-bottom:14px"></div>
       <input type="password" id="modal-pwd" autocomplete="current-password" placeholder="sudo password"
-        style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:15px;margin-bottom:12px;outline:none;-webkit-appearance:none;box-sizing:border-box">
+        style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:15px;margin-bottom:12px;outline:none;-webkit-appearance:none;box-sizing:border-box">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button id="modal-cancel" class="btn btn-gray" style="margin:0">Cancel</button>
         <button id="modal-ok"     class="btn btn-green" style="margin:0">Rebuild</button>
       </div>
-      <pre id="modal-out" style="display:none;margin-top:12px;font-size:11px;font-family:ui-monospace,monospace;color:#8b949e;background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:8px;max-height:180px;overflow-y:auto;white-space:pre-wrap;word-break:break-word"></pre>
+      <pre id="modal-out" style="display:none;margin-top:12px;font-size:11px;font-family:var(--mono,ui-monospace,monospace);color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;max-height:180px;overflow-y:auto;white-space:pre-wrap;word-break:break-word"></pre>
     </div>
   </div>
+  </main>
 
   <script>
   (function () {

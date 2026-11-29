@@ -106,8 +106,15 @@ Check:
 
 1. run `sudo ./scripts/rebuild_webservices.sh ttyd` so the rendered terminal page picks up the latest clip-panel handlers.
 2. hard-refresh `/term`; stale JavaScript can leave the old native-textarea-only scrolling path active.
-3. `/etc/pit-box/webterm/index.html` contains `installClipTouchScroll`, `data-clip-scroll-installed`, and `Math.max(16, readFontSize())`.
+3. `/etc/pit-box/webterm/index.html` contains `installClipTouchScroll`, `data-clip-scroll-installed`, and `sizeClipText`.
 4. tap `sel`; the panel should open focused with `inputmode="none"`, and one-finger swipes inside the text area should move the panel text instead of the terminal behind it.
+
+## Web terminal select panel ignores font size changes
+
+Check:
+
+1. `/etc/pit-box/webterm/index.html` contains `sizeClipText`; if not, run `sudo ./scripts/rebuild_webservices.sh ttyd`.
+2. hard-refresh `/term`, tap `sel`, then tap `A-` and `A+`; the panel text should change with every step, including below 16pt.
 
 ## Web terminal toolbar fills the screen in landscape
 
@@ -276,3 +283,14 @@ cd ../pit-box
 ./scripts/render_remote_desktop_gateway.sh
 sudo ./scripts/install_remote_desktop_gateway.sh
 ```
+
+## WebTerm does not follow the Clockwork theme
+
+1. Confirm `/_portfolio/theme.css`, `/_portfolio/theme.js`, and
+   `/_portfolio/chrome.js` return HTTP 200 on the WebTerm hostname.
+2. Confirm the rendered Caddy site contains
+   `import portfolio_chrome /srv/portfolio-chrome` and that the shared
+   wiring-harness Caddyfile defines that snippet.
+3. Run `sudo ./scripts/rebuild_webservices.sh caddy ttyd`, reconnect, and hard-refresh.
+4. On `/term`, confirm the toolbar shows a theme icon and that
+   `/etc/pit-box/webterm/index.html` contains `termRef.options.theme`.

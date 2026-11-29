@@ -34,6 +34,12 @@ Unlike `CHATHISTORY.md`, this file should keep only reusable lessons that should
 - When bootstrapping SSH access for a new client (e.g. iPhone), generate a dedicated ed25519 key pair, add the public key to `~/.ssh/authorized_keys`, and transfer the private key to the device via the snowbridge SMB share. Delete the key from the share immediately after import. Never reuse server host keys as client identity keys.
 - Apply pit-box SSH hardening (key-only, no password auth, no root login) via `/etc/ssh/sshd_config.d/90-pit-box-hardening.conf` before exposing sshd to any network.
 - Prefer generating the custom ttyd web page from the locally installed ttyd assets instead of treating `index.html` as a static artifact. The helper toolbar is sensitive to ttyd's bundled HTML shape, so install/rebuild flows should regenerate `/etc/pit-box/webterm/index.html` against the current ttyd version, with the repo copy only as a safety fallback.
+- Applying the shared Clockwork themes to WebTerm requires all three layers to
+  stay aligned: the repo-owned Caddy site must import wiring-harness's
+  `portfolio_chrome` route, both the dynamic ttyd injection and fallback page
+  must load the shared theme assets, and xterm's `options.theme` must be updated
+  from the semantic CSS tokens because recoloring the surrounding DOM alone
+  does not recolor xterm's canvas.
 - In ttyd's generated page, injected scripts can run before ttyd creates
   `#terminal-container`. Toolbar code that wraps or resizes the terminal should
   watch for that DOM node and dispatch a resize event after font-size changes so
@@ -76,8 +82,7 @@ Unlike `CHATHISTORY.md`, this file should keep only reusable lessons that should
   native textarea.
 - Do not auto-focus or auto-select the full WebTerm select/copy fallback
   textarea. Large programmatic textarea selections can make mobile browsers
-  zoom aggressively; keep the textarea font at least 16px and enforce the
-  intended mobile viewport scale.
+  zoom aggressively; enforce the intended mobile viewport scale.
 - Mobile WebTerm finger scrolling should be an explicit terminal gesture, not
   only native browser scrolling on `.xterm-viewport`. The loopback WebTerm API
   handles scroll for all foreground states: Codex/node gets Ctrl-Up/Ctrl-Down,
@@ -124,7 +129,7 @@ Unlike `CHATHISTORY.md`, this file should keep only reusable lessons that should
   selection. Do not focus without setting `inputmode="none"` first — the prior
   lesson about not auto-focusing still applies (bare focus causes aggressive zoom).
 - Do not rely only on native fixed-position textarea scrolling for the WebTerm
-  select panel. Keep the textarea font at or above 16px and install an explicit
+  select panel. Install an explicit
   touch-scroll handler on the clip textarea so iOS can scroll the panel even
   when its native fixed-textarea behavior is unreliable.
 - WebTerm Home smart deploy must compare the installed terminal page with both
@@ -187,12 +192,12 @@ Unlike `CHATHISTORY.md`, this file should keep only reusable lessons that should
   makes its actual rendered height exceed `--pb-toolbar-h` on iPhones with a home
   bar, so the clip panel would overlap the first toolbar row (where A-/A+ live)
   if the safe area offset is omitted.
-- The WebTerm clip panel textarea font size must track the terminal font size. On
-  panel open, set `area.style.fontSize = Math.max(16, readFontSize()) + 'px'` so
-  the text appears at the same scale as the terminal (min 16px prevents iOS
-  auto-zoom on focus). In `applyFontSize`, when the panel is open, apply the same
-  update so A-/A+ changes are immediately visible in the textarea rather than
-  appearing to do nothing until the panel is closed.
+- The WebTerm select panel textarea must use the terminal font size exactly, both
+  on open and in `applyFontSize`. A `Math.max(16, ...)` floor there makes `A-`
+  appear dead over most of the 6-30pt range. Select mode prevents iOS focus zoom
+  with `maximum-scale=1.0` (re-applied even when replacing a paste panel); keep
+  the 16px floor only in paste mode, which unlocks viewport zoom. While the select
+  panel is open, toolbar taps must not refocus the hidden terminal.
 - When validating scripts that support `WEBTERM_ENV_SUFFIX`, check the
   suffix-aware service/container variables or rendered-name construction rather
   than only prod literals. Dev/prod Quadlet names such as
