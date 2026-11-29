@@ -21,6 +21,10 @@ VIEWPORT_META = (
     '<meta name="viewport" content="width=device-width, initial-scale=1.0, '
     'viewport-fit=cover, maximum-scale=1.0, user-scalable=no">'
 )
+THEME_HEAD = (
+    '<link rel="stylesheet" href="/_portfolio/theme.css">'
+    '<script src="/_portfolio/theme.js"></script>'
+)
 
 INJECTED_CSS = """\
 <style>
@@ -36,7 +40,7 @@ html, body { overflow: hidden; }
   bottom: calc(var(--pb-toolbar-h) + var(--pb-keyboard-offset) + env(safe-area-inset-bottom));
   left: 0;
   overflow: hidden;
-  background: #0d1117;
+  background: var(--bg);
 }
 #terminal-container {
   position: absolute;
@@ -56,7 +60,7 @@ html, body { overflow: hidden; }
   gap: 5px;
   padding-left: 8px;
   padding-right: 8px;
-  background: rgba(22, 27, 34, 0.95);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   bottom: var(--pb-keyboard-offset);
@@ -66,7 +70,7 @@ html, body { overflow: hidden; }
   flex-direction: column;
   align-items: stretch;
   gap: 5px;
-  border-top: 1px solid #30363d;
+  border-top: 1px solid var(--border);
 }
 .pb-row {
   display: flex;
@@ -83,9 +87,9 @@ html, body { overflow: hidden; }
   flex: 0 0 auto;
   min-width: 36px;
   padding: 5px 8px;
-  background: #21262d;
-  color: #c9d1d9;
-  border: 1px solid #30363d;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 12px;
   font-family: ui-monospace, monospace;
@@ -99,16 +103,16 @@ html, body { overflow: hidden; }
   touch-action: manipulation;
 }
 .pb-btn:active,
-.pb-link:active { background: #1f6feb; border-color: #388bfd; color: #fff; }
+.pb-link:active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .pb-btn.pb-confirm {
-  background: #8b1d1d;
-  border-color: #f85149;
-  color: #fff;
+  background: var(--red-dim);
+  border-color: var(--red);
+  color: var(--red);
 }
 .pb-label {
   flex: 0 0 auto;
   min-width: 36px;
-  color: #8b949e;
+  color: var(--muted);
   font-size: 10px;
   text-align: center;
   font-family: ui-monospace, monospace;
@@ -117,7 +121,7 @@ html, body { overflow: hidden; }
   width: 1px;
   min-width: 1px;
   height: 20px;
-  background: #30363d;
+  background: var(--border);
   flex: 0 0 auto;
 }
 .xterm-viewport {
@@ -137,7 +141,7 @@ body.pb-sel-mode .xterm canvas {
   -webkit-user-select: text !important;
   touch-action: none !important;
 }
-.pb-btn.pb-active { background: #1f6feb; border-color: #388bfd; color: #fff; }
+.pb-btn.pb-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 #pb-clip-panel {
   position: fixed;
   top: 0;
@@ -149,7 +153,7 @@ body.pb-sel-mode .xterm canvas {
   flex-direction: column;
   gap: 10px;
   padding: max(12px, env(safe-area-inset-top)) 10px 12px;
-  background: #0d1117;
+  background: var(--bg);
 }
 #pb-clip-panel.pb-open { display: flex; }
 #pb-clip-heading {
@@ -157,11 +161,11 @@ body.pb-sel-mode .xterm canvas {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #c9d1d9;
+  color: var(--text);
   font-family: ui-monospace, monospace;
 }
 #pb-clip-title { font-size: 16px; }
-#pb-clip-help { color: #8b949e; font-size: 12px; }
+#pb-clip-help { color: var(--muted); font-size: 12px; }
 #pb-clip-text {
   width: 100%;
   flex: 1 1 auto;
@@ -170,9 +174,9 @@ body.pb-sel-mode .xterm canvas {
   resize: none;
   overflow: auto;
   overscroll-behavior: contain;
-  background: #010409;
-  color: #c9d1d9;
-  border: 1px solid #30363d;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 8px;
   font-family: ui-monospace, monospace;
   font-size: 16px;
@@ -215,7 +219,7 @@ body.pb-sel-mode .xterm canvas {
     align-items: center;
     gap: 3px;
     overflow: visible;
-    border-right: 1px solid #30363d;
+    border-right: 1px solid var(--border);
     padding-right: 8px;
   }
   #pb-toolbar .pb-row:last-child {
@@ -243,6 +247,7 @@ INJECTED_HTML = """\
     <div class="pb-label" id="pb-font-label">17pt</div>
     <button class="pb-btn" data-font="1">A+</button>
     <button class="pb-btn" data-font="reset">1:1</button>
+    <button class="pb-btn" data-theme-cycle><span data-theme-icon></span></button>
   </div>
   <div class="pb-row">
     <button class="pb-btn" data-tmux="c">+win</button>
@@ -360,10 +365,52 @@ WS_INTERCEPTOR = """\
     termRef.options.fontSize = fontSize;
   }
 
+  function themeToken(name) {
+    return window.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function applyThemeToTerminal() {
+    if (!termRef || !termRef.options) { return; }
+    var style = window.getComputedStyle(document.documentElement);
+    var light = (style.colorScheme || '').indexOf('light') !== -1;
+    var text = themeToken('--text');
+    var muted = themeToken('--muted');
+    termRef.options.theme = {
+      background: themeToken('--bg'),
+      foreground: text,
+      cursor: themeToken('--accent'),
+      cursorAccent: themeToken('--bg'),
+      selectionBackground: themeToken('--accent-dim'),
+      black: light ? text : muted,
+      red: themeToken('--red'),
+      green: themeToken('--green'),
+      yellow: themeToken('--yellow'),
+      blue: themeToken('--accent'),
+      magenta: themeToken('--purple'),
+      cyan: themeToken('--accent'),
+      white: light ? muted : text,
+      brightBlack: muted,
+      brightRed: themeToken('--red'),
+      brightGreen: themeToken('--green'),
+      brightYellow: themeToken('--yellow'),
+      brightBlue: themeToken('--accent'),
+      brightMagenta: themeToken('--purple'),
+      brightCyan: themeToken('--accent'),
+      brightWhite: text
+    };
+  }
+
+  function watchTheme() {
+    if (!window.MutationObserver) { return; }
+    var observer = new MutationObserver(applyThemeToTerminal);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
   function installTermWatcher() {
     if (Object.prototype.hasOwnProperty.call(window, 'term')) {
       termRef = window.term;
       applyFontToTerminal(readFontSize());
+      applyThemeToTerminal();
       return;
     }
     Object.defineProperty(window, 'term', {
@@ -374,6 +421,7 @@ WS_INTERCEPTOR = """\
       set: function (value) {
         termRef = value;
         applyFontToTerminal(readFontSize());
+        applyThemeToTerminal();
       }
     });
   }
@@ -477,6 +525,16 @@ WS_INTERCEPTOR = """\
     }, true);
   }
 
+  // Select mode locks viewport zoom, so its text follows the terminal size
+  // exactly. Paste mode unlocks zoom for typing, where iOS zooms onto any
+  // focused text below 16px.
+  function sizeClipText(area, selectMode, fontSize) {
+    var range = area.scrollHeight - area.clientHeight;
+    var position = range > 0 ? area.scrollTop / range : 1;
+    area.style.fontSize = (selectMode ? fontSize : Math.max(16, fontSize)) + 'px';
+    area.scrollTop = position * Math.max(0, area.scrollHeight - area.clientHeight);
+  }
+
   function applyFontSize(fontSize) {
     var next = Math.round(clamp(fontSize, FONT_MIN, FONT_MAX));
     window.localStorage.setItem(FONT_KEY, String(next));
@@ -486,8 +544,7 @@ WS_INTERCEPTOR = """\
     if (panel && panel.classList.contains('pb-open')) {
       var area = getClipTextArea();
       if (area) {
-        var panelMode = panel.getAttribute('data-mode');
-            area.style.fontSize = Math.max(16, next) + 'px';
+        sizeClipText(area, panel.getAttribute('data-mode') === 'select', next);
       }
     }
     scheduleTerminalResize();
@@ -843,6 +900,8 @@ WS_INTERCEPTOR = """\
   }
 
   function focusTerminal() {
+    // Toolbar taps must not pull focus (and the keyboard) behind the select panel.
+    if (document.body.classList.contains('pb-sel-mode')) { return; }
     if (!termRef || typeof termRef.focus !== 'function') { return; }
     try { termRef.focus(); } catch (e) {}
   }
@@ -988,7 +1047,7 @@ WS_INTERCEPTOR = """\
     // Mobile Safari can refuse useful selection handles in readonly textareas.
     area.readOnly = false;
     area.value = text || '';
-    area.style.fontSize = Math.max(16, readFontSize()) + 'px';
+    sizeClipText(area, selectMode, readFontSize());
     area.placeholder = selectMode ? '' : 'Touch and hold here, then choose Paste';
     area.setAttribute('aria-label', selectMode ? 'Terminal text selection' : 'Text to paste into terminal');
     panel.classList.add('pb-open');
@@ -996,7 +1055,7 @@ WS_INTERCEPTOR = """\
     panel.setAttribute('aria-hidden', 'false');
     // Only unlock zoom for paste mode (keyboard + typing). In select mode keeping
     // maximum-scale=1.0 prevents iOS Safari from auto-zooming on textarea focus.
-    if (!selectMode) { setViewportScalable(true); }
+    setViewportScalable(!selectMode);
     if (title) { title.textContent = selectMode ? 'Select terminal text' : 'Paste into terminal'; }
     if (help) {
       help.textContent = selectMode
@@ -1358,6 +1417,7 @@ WS_INTERCEPTOR = """\
   }, { passive: true });
 
   installTermWatcher();
+  watchTheme();
   watchStage();
   applyFontSize(readFontSize());
 }());
@@ -1382,6 +1442,9 @@ def inject(html: str) -> str:
         raise RuntimeError(f"Expected marker not found: {MARKER!r}")
     injected = INJECTED_CSS + INJECTED_HTML + WS_INTERCEPTOR
     html = html.replace(MARKER, injected + MARKER, 1)
+    if "</head>" not in html:
+        raise RuntimeError("Expected </head> marker for theme assets")
+    html = html.replace("</head>", THEME_HEAD + "</head>", 1)
     if re.search(r'<meta\s+name=["\']viewport["\'][^>]*>', html, re.IGNORECASE):
         return re.sub(
             r'<meta\s+name=["\']viewport["\'][^>]*>',
@@ -1409,7 +1472,9 @@ def main() -> None:
         except OSError:
             raise SystemExit(1)
         injected = INJECTED_CSS + INJECTED_HTML + WS_INTERCEPTOR
-        if installed == fallback or (injected in installed and VIEWPORT_META in installed):
+        if installed == fallback or (
+            injected in installed and VIEWPORT_META in installed and THEME_HEAD in installed
+        ):
             return
         raise SystemExit(1)
 

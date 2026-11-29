@@ -17,6 +17,7 @@ https://WEBTERM_HOSTNAME {
 	}
 
 	encode zstd gzip
+	import portfolio_chrome /srv/portfolio-chrome
 
 	@term_ttyd path /term/token /term/ws
 	handle @term_ttyd {

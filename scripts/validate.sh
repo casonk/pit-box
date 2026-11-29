@@ -238,6 +238,10 @@ if [[ -f "$ROOT_DIR/configs/webterm/caddy-webterm.caddy.example" ]]; then
     echo "[invalid] configs/webterm/caddy-webterm.caddy.example does not clear Alt-Svc for the WebTerm site" >&2
     errors=$((errors + 1))
   fi
+  if ! grep -q 'import portfolio_chrome /srv/portfolio-chrome' "$ROOT_DIR/configs/webterm/caddy-webterm.caddy.example"; then
+    echo "[invalid] configs/webterm/caddy-webterm.caddy.example does not serve the shared Clockwork theme assets" >&2
+    errors=$((errors + 1))
+  fi
 fi
 
 # A clean SIGTERM (for example a user-wide kill) is not a "failure", so
@@ -350,6 +354,10 @@ if [[ -f "$ROOT_DIR/scripts/pit_box_api.py" ]]; then
 fi
 
 if [[ -f "$ROOT_DIR/scripts/render_configs.sh" ]]; then
+  if ! grep -q 'import portfolio_chrome /srv/portfolio-chrome' "$ROOT_DIR/scripts/render_configs.sh"; then
+    echo "[invalid] scripts/render_configs.sh does not serve the shared Clockwork theme assets" >&2
+    errors=$((errors + 1))
+  fi
   if ! grep -q '@term_ttyd path /term/token /term/ws' "$ROOT_DIR/scripts/render_configs.sh"; then
     echo "[invalid] scripts/render_configs.sh does not route ttyd subpath token/WebSocket endpoints" >&2
     errors=$((errors + 1))
@@ -361,6 +369,12 @@ if [[ -f "$ROOT_DIR/scripts/render_configs.sh" ]]; then
 fi
 
 if [[ -f "$ROOT_DIR/scripts/inject_toolbar.py" ]]; then
+  if ! grep -q '/_portfolio/theme.css' "$ROOT_DIR/scripts/inject_toolbar.py" ||
+     ! grep -q 'data-theme-cycle' "$ROOT_DIR/scripts/inject_toolbar.py" ||
+     ! grep -q 'termRef.options.theme' "$ROOT_DIR/scripts/inject_toolbar.py"; then
+    echo "[invalid] scripts/inject_toolbar.py does not apply Clockwork themes to the WebTerm toolbar and xterm" >&2
+    errors=$((errors + 1))
+  fi
   if ! python3 "$ROOT_DIR/scripts/inject_toolbar.py" --check "$ROOT_DIR/configs/webterm/index.html" ||
      python3 "$ROOT_DIR/scripts/inject_toolbar.py" --check /dev/null; then
     echo "[invalid] WebTerm source check does not distinguish current and stale pages" >&2
@@ -514,7 +528,7 @@ if [[ -f "$ROOT_DIR/scripts/inject_toolbar.py" ]]; then
     echo "[invalid] scripts/inject_toolbar.py does not preserve the mobile keyboard across ordinary toolbar actions" >&2
     errors=$((errors + 1))
   fi
-  if ! grep -q 'Math.max(16, readFontSize())' "$ROOT_DIR/scripts/inject_toolbar.py" || ! grep -q 'maximum-scale=1.0, user-scalable=no' "$ROOT_DIR/scripts/inject_toolbar.py"; then
+  if ! grep -q 'selectMode ? fontSize : Math.max(16, fontSize)' "$ROOT_DIR/scripts/inject_toolbar.py" || ! grep -q 'maximum-scale=1.0, user-scalable=no' "$ROOT_DIR/scripts/inject_toolbar.py"; then
     echo "[invalid] scripts/inject_toolbar.py does not guard the clipboard panel against mobile focus zoom" >&2
     errors=$((errors + 1))
   fi
@@ -556,6 +570,12 @@ if [[ -f "$ROOT_DIR/configs/webterm/caddy-webterm.caddy.example" ]]; then
 fi
 
 if [[ -f "$ROOT_DIR/configs/webterm/home.html" ]]; then
+  if ! grep -q '/_portfolio/theme.css' "$ROOT_DIR/configs/webterm/home.html" ||
+     ! grep -q '/_portfolio/chrome.js' "$ROOT_DIR/configs/webterm/home.html" ||
+     ! grep -q 'var(--surface)' "$ROOT_DIR/configs/webterm/home.html"; then
+    echo "[invalid] configs/webterm/home.html does not use the shared Clockwork theme and chrome" >&2
+    errors=$((errors + 1))
+  fi
   if ! grep -q 'data-snowbridge-repair' "$ROOT_DIR/configs/webterm/home.html" || ! grep -q '/api/snowbridge/repair' "$ROOT_DIR/configs/webterm/home.html"; then
     echo "[invalid] configs/webterm/home.html does not expose the Snowbridge repair button" >&2
     errors=$((errors + 1))
@@ -563,6 +583,12 @@ if [[ -f "$ROOT_DIR/configs/webterm/home.html" ]]; then
 fi
 
 if [[ -f "$ROOT_DIR/configs/webterm/index.html" ]]; then
+  if ! grep -q '/_portfolio/theme.css' "$ROOT_DIR/configs/webterm/index.html" ||
+     ! grep -q 'data-theme-cycle' "$ROOT_DIR/configs/webterm/index.html" ||
+     ! grep -q 'termRef.options.theme' "$ROOT_DIR/configs/webterm/index.html"; then
+    echo "[invalid] configs/webterm/index.html fallback does not apply Clockwork themes to the toolbar and xterm" >&2
+    errors=$((errors + 1))
+  fi
   if ! grep -q 'MutationObserver' "$ROOT_DIR/configs/webterm/index.html"; then
     echo "[invalid] configs/webterm/index.html fallback does not wait for ttyd to create the terminal container" >&2
     errors=$((errors + 1))
@@ -711,7 +737,7 @@ if [[ -f "$ROOT_DIR/configs/webterm/index.html" ]]; then
     echo "[invalid] configs/webterm/index.html fallback does not preserve the mobile keyboard across ordinary toolbar actions" >&2
     errors=$((errors + 1))
   fi
-  if ! grep -q 'Math.max(16, readFontSize())' "$ROOT_DIR/configs/webterm/index.html" || ! grep -q 'maximum-scale=1.0, user-scalable=no' "$ROOT_DIR/configs/webterm/index.html"; then
+  if ! grep -q 'selectMode ? fontSize : Math.max(16, fontSize)' "$ROOT_DIR/configs/webterm/index.html" || ! grep -q 'maximum-scale=1.0, user-scalable=no' "$ROOT_DIR/configs/webterm/index.html"; then
     echo "[invalid] configs/webterm/index.html fallback does not guard the clipboard panel against mobile focus zoom" >&2
     errors=$((errors + 1))
   fi

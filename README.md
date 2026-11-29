@@ -241,7 +241,8 @@ hostname registered as `pit-box-webterm` in `../wiring-harness/services.local.to
 over the tunnel. The install step also deploys the home page and
 regenerates the terminal page so mobile browsers get tmux controls, arrows, `Tab`, `Esc`,
 `Ctrl+C`, a `Shift on/off` toggle for printable keys, font scaling, xterm
-scrollback helpers, and clipboard controls. On WebTerm Home, **deploy** detects
+scrollback helpers, clipboard controls, and the shared Clockwork color themes. WebTerm Home
+also loads the shared portfolio navigation and theme menu. On WebTerm Home, **deploy** detects
 changes to the terminal page; **advanced → rebuild ttyd** forces a rebuild.
 
 Point a browser (over VPN) at the hostname registered as `pit-box-webterm` in the sibling
@@ -372,6 +373,12 @@ The expectation here is:
 - `/` shows the home page with tmux windows and currently connected browser terminals
 - `/term` opens the terminal page with mobile helper buttons, font scaling, and xterm
   scrollback controls
+- Home and `/term` load the shared Clockwork theme assets from `/_portfolio/`. Home exposes
+  the portfolio theme menu; the terminal toolbar has a compact theme-cycle button and applies
+  the selected palette to xterm itself. Theme choices therefore follow the same site/global
+  precedence as the other portfolio services
+- The repo-owned Caddy site imports the `portfolio_chrome` snippet from the shared
+  wiring-harness Caddyfile, keeping theme assets behind the same VPN + mTLS boundary
 - Caddy serves the generated terminal page at `/term` and rewrites ttyd's `/term/token` and
   `/term/ws` browser requests back to ttyd's root `/token` and `/ws` endpoints
 - The service binds exclusively to the WireGuard tunnel IP — never to the public interface
@@ -389,7 +396,8 @@ The expectation here is:
   with a textarea fallback; paste requests clipboard access from the browser's normal click path
   and, when blocked, opens a clearly labeled paste-only panel with a `send` button. Select/copy
   fallback panels do not auto-select their full textarea, preventing mobile browsers from zooming
-  into the panel. The select textarea keeps a mobile-safe font size and has its own touch-scroll
+  into the panel. The select textarea follows the terminal font size exactly (the paste textarea
+  keeps a 16px minimum to avoid mobile focus zoom) and has its own touch-scroll
   handler so fixed-position textarea scrolling does not depend solely on Safari's native behavior.
   The clipboard panel is constrained to the space above the bottom toolbar so font zoom
   (`A-`/`A+`/`1:1`) and all other toolbar buttons remain accessible while the panel is open

@@ -46,6 +46,14 @@ established.
 ### Local host
 System services remain bound to LAN or all interfaces as configured locally, but exposure is controlled by the firewall and network path.
 
+### Shared browser theme
+
+The WebTerm Caddy site imports wiring-harness's `portfolio_chrome` route and serves
+Clockwork's shared theme assets at `/_portfolio/` on the same protected origin. The Home
+dashboard uses the shared navigation and theme menu; the terminal keeps its compact toolbar
+and maps the selected semantic color tokens into xterm. No theme asset introduces another
+listener or bypasses WireGuard and mTLS.
+
 ### Android AirPlay receiver
 
 The browser control request terminates at the existing mTLS Caddy endpoint and
