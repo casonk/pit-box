@@ -532,6 +532,15 @@ if [[ -f "$ROOT_DIR/scripts/inject_toolbar.py" ]]; then
     echo "[invalid] scripts/inject_toolbar.py does not guard the clipboard panel against mobile focus zoom" >&2
     errors=$((errors + 1))
   fi
+  if ! grep -q 'if (isPastePanelOpen()) { _pinchDist0 = 0; return; }' "$ROOT_DIR/scripts/inject_toolbar.py"; then
+    echo "[invalid] scripts/inject_toolbar.py does not resize the select panel font on pinch" >&2
+    errors=$((errors + 1))
+  fi
+  if ! grep -Fq '[data-font-step],' "$ROOT_DIR/scripts/inject_toolbar.py" ||
+     grep -Eq '\[data-font\]|data-font=' "$ROOT_DIR/scripts/inject_toolbar.py"; then
+    echo "[invalid] scripts/inject_toolbar.py font controls collide with the theme data-font attribute on <html>" >&2
+    errors=$((errors + 1))
+  fi
   if ! grep -q 'installClipTouchScroll' "$ROOT_DIR/scripts/inject_toolbar.py" || ! grep -q 'data-clip-scroll-installed' "$ROOT_DIR/scripts/inject_toolbar.py"; then
     echo "[invalid] scripts/inject_toolbar.py does not install explicit clip-panel touch scrolling" >&2
     errors=$((errors + 1))
@@ -739,6 +748,15 @@ if [[ -f "$ROOT_DIR/configs/webterm/index.html" ]]; then
   fi
   if ! grep -q 'selectMode ? fontSize : Math.max(16, fontSize)' "$ROOT_DIR/configs/webterm/index.html" || ! grep -q 'maximum-scale=1.0, user-scalable=no' "$ROOT_DIR/configs/webterm/index.html"; then
     echo "[invalid] configs/webterm/index.html fallback does not guard the clipboard panel against mobile focus zoom" >&2
+    errors=$((errors + 1))
+  fi
+  if ! grep -q 'if (isPastePanelOpen()) { _pinchDist0 = 0; return; }' "$ROOT_DIR/configs/webterm/index.html"; then
+    echo "[invalid] configs/webterm/index.html fallback does not resize the select panel font on pinch" >&2
+    errors=$((errors + 1))
+  fi
+  if ! grep -Fq '[data-font-step],' "$ROOT_DIR/configs/webterm/index.html" ||
+     grep -Eq '\[data-font\]|data-font=' "$ROOT_DIR/configs/webterm/index.html"; then
+    echo "[invalid] configs/webterm/index.html fallback font controls collide with the theme data-font attribute on <html>" >&2
     errors=$((errors + 1))
   fi
   if ! grep -q 'installClipTouchScroll' "$ROOT_DIR/configs/webterm/index.html" || ! grep -q 'data-clip-scroll-installed' "$ROOT_DIR/configs/webterm/index.html"; then

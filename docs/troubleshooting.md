@@ -115,6 +115,14 @@ Check:
 
 1. `/etc/pit-box/webterm/index.html` contains `sizeClipText`; if not, run `sudo ./scripts/rebuild_webservices.sh ttyd`.
 2. hard-refresh `/term`, tap `sel`, then tap `A-` and `A+`; the panel text should change with every step, including below 16pt.
+3. pinch inside the panel; the toolbar size label and panel text should change together.
+
+## Web terminal font size resets or shows NaNpt after a tap
+
+Check:
+
+1. `/etc/pit-box/webterm/index.html` contains `data-font-step`; if not, run `sudo ./scripts/rebuild_webservices.sh ttyd`.
+2. hard-refresh `/term`, change the size, then tap the terminal; the toolbar label should not change.
 
 ## Web terminal toolbar fills the screen in landscape
 
