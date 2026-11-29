@@ -198,6 +198,7 @@ body.pb-sel-mode .xterm canvas {
   border-radius: 8px;
   font-size: 14px;
 }
+#pb-clip-panel[data-mode="select"] #pb-clip-text { touch-action: pan-y; }
 #pb-clip-panel[data-mode="select"] [data-clip-send],
 #pb-clip-panel[data-mode="paste"] [data-clip-copy] { display: none; }
 @media (orientation: landscape) and (max-height: 400px) {
@@ -243,10 +244,10 @@ INJECTED_HTML = """\
   <div class="pb-row">
     <a class="pb-btn" href="/">home</a>
     <div class="pb-sep"></div>
-    <button class="pb-btn" data-font="-1">A-</button>
+    <button class="pb-btn" data-font-step="-1">A-</button>
     <div class="pb-label" id="pb-font-label">17pt</div>
-    <button class="pb-btn" data-font="1">A+</button>
-    <button class="pb-btn" data-font="reset">1:1</button>
+    <button class="pb-btn" data-font-step="1">A+</button>
+    <button class="pb-btn" data-font-step="reset">1:1</button>
     <button class="pb-btn" data-theme-cycle><span data-theme-icon></span></button>
   </div>
   <div class="pb-row">
@@ -1270,7 +1271,7 @@ WS_INTERCEPTOR = """\
       return;
     }
 
-    var font = button.getAttribute('data-font');
+    var font = button.getAttribute('data-font-step');
     if (font !== null) {
       if (font === 'reset') {
         resetFontSize();
@@ -1331,7 +1332,7 @@ WS_INTERCEPTOR = """\
   PatchedWS.CLOSED = _WS.CLOSED;
   window.WebSocket = PatchedWS;
 
-  var CONTROL_SELECTOR = '[data-shift],[data-send],[data-tmux],[data-font],[data-page],[data-kill],[data-sel-mode],[data-copy-sel],[data-paste],[data-clip-copy],[data-clip-send],[data-clip-close]';
+  var CONTROL_SELECTOR = '[data-shift],[data-send],[data-tmux],[data-font-step],[data-page],[data-kill],[data-sel-mode],[data-copy-sel],[data-paste],[data-clip-copy],[data-clip-send],[data-clip-close]';
 
   function activateControl(event) {
     var button = event.target.closest(CONTROL_SELECTOR);
@@ -1387,14 +1388,17 @@ WS_INTERCEPTOR = """\
   installClipTouchScroll();
   installKeyboardInsetHandler();
 
-  // Pinch-to-zoom (terminal font only; skip when clip panel is open so native
-  // browser zoom works unobstructed for text selection in that panel).
+  // Pinch changes the font size on the terminal and in the select panel. The
+  // paste panel is left to native browser zoom.
   var _pinchDist0 = 0;
   var _pinchFont0 = FONT_DEFAULT;
+  function isPastePanelOpen() {
+    var panel = getClipPanel();
+    return !!panel && panel.getAttribute('data-mode') === 'paste';
+  }
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length === 2) {
-      var panel = getClipPanel();
-      if (panel && panel.classList.contains('pb-open')) { _pinchDist0 = 0; return; }
+      if (isPastePanelOpen()) { _pinchDist0 = 0; return; }
       _pinchDist0 = Math.hypot(
         e.touches[1].clientX - e.touches[0].clientX,
         e.touches[1].clientY - e.touches[0].clientY
@@ -1403,15 +1407,15 @@ WS_INTERCEPTOR = """\
     }
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
-    if (e.touches.length !== 2 || _pinchDist0 === 0) { return; }
-    var panel = getClipPanel();
-    if (panel && panel.classList.contains('pb-open')) { return; }
+    if (e.touches.length !== 2 || _pinchDist0 === 0 || isPastePanelOpen()) { return; }
+    // iOS ignores user-scalable=no for pinch, so stop it zooming the select panel.
+    if (document.body.classList.contains('pb-sel-mode')) { e.preventDefault(); }
     var dist = Math.hypot(
       e.touches[1].clientX - e.touches[0].clientX,
       e.touches[1].clientY - e.touches[0].clientY
     );
     applyFontSize(_pinchFont0 * dist / _pinchDist0);
-  }, { passive: true });
+  }, { passive: false });
   document.addEventListener('touchend', function (e) {
     if (e.touches.length < 2) { _pinchDist0 = 0; }
   }, { passive: true });

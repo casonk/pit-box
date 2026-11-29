@@ -198,6 +198,14 @@ Unlike `CHATHISTORY.md`, this file should keep only reusable lessons that should
   with `maximum-scale=1.0` (re-applied even when replacing a paste panel); keep
   the 16px floor only in paste mode, which unlocks viewport zoom. While the select
   panel is open, toolbar taps must not refocus the hidden terminal.
+- WebTerm font size has two inputs, the toolbar buttons and pinch. Verify both in
+  both the terminal and the select panel; a fix tested only through the buttons
+  can leave pinch dead.
+- WebTerm control selectors must not use attribute names the shared theme sets.
+  `theme.js` puts `data-font` on `<html>`, so `closest('[data-font]')` matched
+  every tap, set the font size to `NaN`, swallowed the event, and disabled touch
+  scrolling. Browser checks of themed pages must serve the real `/_portfolio/`
+  assets and tap non-control areas; with those assets 404ing the bug is invisible.
 - When validating scripts that support `WEBTERM_ENV_SUFFIX`, check the
   suffix-aware service/container variables or rendered-name construction rather
   than only prod literals. Dev/prod Quadlet names such as
