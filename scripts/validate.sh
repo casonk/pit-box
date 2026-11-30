@@ -541,6 +541,10 @@ if [[ -f "$ROOT_DIR/scripts/inject_toolbar.py" ]]; then
     echo "[invalid] scripts/inject_toolbar.py font controls collide with the theme data-font attribute on <html>" >&2
     errors=$((errors + 1))
   fi
+  if ! grep -Fq 'pageClipText(page);' "$ROOT_DIR/scripts/inject_toolbar.py"; then
+    echo "[invalid] scripts/inject_toolbar.py page buttons do not page the select panel text" >&2
+    errors=$((errors + 1))
+  fi
   if ! grep -q 'installClipTouchScroll' "$ROOT_DIR/scripts/inject_toolbar.py" || ! grep -q 'data-clip-scroll-installed' "$ROOT_DIR/scripts/inject_toolbar.py"; then
     echo "[invalid] scripts/inject_toolbar.py does not install explicit clip-panel touch scrolling" >&2
     errors=$((errors + 1))
@@ -757,6 +761,10 @@ if [[ -f "$ROOT_DIR/configs/webterm/index.html" ]]; then
   if ! grep -Fq '[data-font-step],' "$ROOT_DIR/configs/webterm/index.html" ||
      grep -Eq '\[data-font\]|data-font=' "$ROOT_DIR/configs/webterm/index.html"; then
     echo "[invalid] configs/webterm/index.html fallback font controls collide with the theme data-font attribute on <html>" >&2
+    errors=$((errors + 1))
+  fi
+  if ! grep -Fq 'pageClipText(page);' "$ROOT_DIR/configs/webterm/index.html"; then
+    echo "[invalid] configs/webterm/index.html fallback page buttons do not page the select panel text" >&2
     errors=$((errors + 1))
   fi
   if ! grep -q 'installClipTouchScroll' "$ROOT_DIR/configs/webterm/index.html" || ! grep -q 'data-clip-scroll-installed' "$ROOT_DIR/configs/webterm/index.html"; then

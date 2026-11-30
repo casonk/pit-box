@@ -109,6 +109,13 @@ Check:
 3. `/etc/pit-box/webterm/index.html` contains `installClipTouchScroll`, `data-clip-scroll-installed`, and `sizeClipText`.
 4. tap `sel`; the panel should open focused with `inputmode="none"`, and one-finger swipes inside the text area should move the panel text instead of the terminal behind it.
 
+## Web terminal page buttons do nothing in the select panel
+
+Check:
+
+1. `/etc/pit-box/webterm/index.html` contains `pageClipText`; if not, run `/usr/bin/sudo /usr/bin/bash <repo>/scripts/rebuild_webservices.sh ttyd`.
+2. close and reopen the terminal page, tap `sel`, then tap `PgUp`, `PgDn`, and the bottom arrow; the panel text should move and the terminal should be unchanged after closing the panel.
+
 ## Web terminal select panel ignores font size changes
 
 Check:
