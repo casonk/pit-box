@@ -401,7 +401,8 @@ The expectation here is:
   handler so fixed-position textarea scrolling does not depend solely on Safari's native behavior.
   The clipboard panel is constrained to the space above the bottom toolbar so font zoom
   (`A-`/`A+`/`1:1`) and all other toolbar buttons remain accessible while the panel is open.
-  Pinching changes the same font size in the terminal and the select panel
+  Pinching changes the same font size in the terminal and the select panel. While the select
+  panel is open, `PgUp`, `PgDn`, and `Bottom` move the panel text, not the terminal
 - The `-win` button changes color on the first tap and kills the tmux window currently visible in
   that exact browser client after a second tap. tmux windows are shared, so other browser clients
   viewing that same window are also affected

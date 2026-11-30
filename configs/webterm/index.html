@@ -991,6 +991,19 @@
         return document.getElementById('pb-clip-text');
       }
 
+      // In the select panel the page buttons move the panel text and leave the
+      // terminal (and tmux copy mode) behind it alone. Pages overlap by one line.
+      function pageClipText(page) {
+        var area = getClipTextArea();
+        if (!area) { return; }
+        if (page === 'bottom') {
+          area.scrollTop = area.scrollHeight;
+          return;
+        }
+        var overlap = parseFloat(window.getComputedStyle(area).lineHeight) || 0;
+        area.scrollTop += parseFloat(page) * Math.max(1, area.clientHeight - overlap);
+      }
+
       function collectBufferText() {
         var text = '';
         if (!termRef || !termRef.buffer || !termRef.buffer.active) {
@@ -1261,7 +1274,9 @@
 
         var page = button.getAttribute('data-page');
         if (page !== null) {
-          if (page === 'bottom') {
+          if (document.body.classList.contains('pb-sel-mode')) {
+            pageClipText(page);
+          } else if (page === 'bottom') {
             scrollTerminalBottom();
           } else {
             scrollTerminalPages(parseFloat(page || '0'));

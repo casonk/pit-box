@@ -300,3 +300,6 @@ Unlike `CHATHISTORY.md`, this file should keep only reusable lessons that should
   hard-coded value or `min-height`. A fixed reservation left blank rows under
   the buttons, and ttyd's content-box sizing made the generated toolbar taller
   than the reservation, covering the terminal's bottom edge.
+- When a WebTerm panel covers the terminal, check every toolbar control against
+  that mode. The page buttons kept driving the hidden terminal while the select
+  panel was open.
