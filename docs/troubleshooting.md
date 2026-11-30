@@ -128,7 +128,7 @@ Check:
 
 Check:
 
-1. `/etc/pit-box/webterm/index.html` contains `@media (orientation: landscape)` and `--pb-toolbar-h: 74px`.
+1. `/etc/pit-box/webterm/index.html` contains `@media (orientation: landscape)` and `installToolbarSizer`.
 2. rotate the phone to landscape; the bottom toolbar should become a compact horizontal scroller instead of three tall rows.
 3. hard-refresh the browser after `sudo ./scripts/rebuild_webservices.sh ttyd`; stale CSS can leave the old portrait toolbar active.
 

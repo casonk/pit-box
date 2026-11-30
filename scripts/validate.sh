@@ -549,11 +549,11 @@ if [[ -f "$ROOT_DIR/scripts/inject_toolbar.py" ]]; then
     echo "[invalid] scripts/inject_toolbar.py still auto-selects the full clipboard textarea and can trigger mobile zoom" >&2
     errors=$((errors + 1))
   fi
-  if ! grep -q -- '--pb-toolbar-h: 204px' "$ROOT_DIR/scripts/inject_toolbar.py"; then
-    echo "[invalid] scripts/inject_toolbar.py does not reserve height for the three-row toolbar" >&2
+  if ! grep -q 'installToolbarSizer();' "$ROOT_DIR/scripts/inject_toolbar.py"; then
+    echo "[invalid] scripts/inject_toolbar.py does not size the terminal to the rendered toolbar height" >&2
     errors=$((errors + 1))
   fi
-  if ! grep -q '@media (orientation: landscape)' "$ROOT_DIR/scripts/inject_toolbar.py" || ! grep -q -- '--pb-toolbar-h: 52px' "$ROOT_DIR/scripts/inject_toolbar.py"; then
+  if ! grep -q '@media (orientation: landscape)' "$ROOT_DIR/scripts/inject_toolbar.py"; then
     echo "[invalid] scripts/inject_toolbar.py does not compact the WebTerm toolbar in landscape" >&2
     errors=$((errors + 1))
   fi
@@ -767,11 +767,11 @@ if [[ -f "$ROOT_DIR/configs/webterm/index.html" ]]; then
     echo "[invalid] configs/webterm/index.html fallback still auto-selects the full clipboard textarea and can trigger mobile zoom" >&2
     errors=$((errors + 1))
   fi
-  if ! grep -q -- '--pb-toolbar-h: 204px' "$ROOT_DIR/configs/webterm/index.html"; then
-    echo "[invalid] configs/webterm/index.html fallback does not reserve height for the three-row toolbar" >&2
+  if ! grep -q 'installToolbarSizer();' "$ROOT_DIR/configs/webterm/index.html"; then
+    echo "[invalid] configs/webterm/index.html fallback does not size the terminal to the rendered toolbar height" >&2
     errors=$((errors + 1))
   fi
-  if ! grep -q '@media (orientation: landscape)' "$ROOT_DIR/configs/webterm/index.html" || ! grep -q -- '--pb-toolbar-h: 52px' "$ROOT_DIR/configs/webterm/index.html"; then
+  if ! grep -q '@media (orientation: landscape)' "$ROOT_DIR/configs/webterm/index.html"; then
     echo "[invalid] configs/webterm/index.html fallback does not compact the WebTerm toolbar in landscape" >&2
     errors=$((errors + 1))
   fi
