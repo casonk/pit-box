@@ -296,3 +296,7 @@ Unlike `CHATHISTORY.md`, this file should keep only reusable lessons that should
   the user owns (`int(MagicMock())` is 1). Guard any `killpg(proc.pid)` so a
   pid of 1 or less, or a non-`int`, is never signalled (fixed in crew-chief
   #87).
+- Size the WebTerm stage from the toolbar's rendered border-box height, not a
+  hard-coded value or `min-height`. A fixed reservation left blank rows under
+  the buttons, and ttyd's content-box sizing made the generated toolbar taller
+  than the reservation, covering the terminal's bottom edge.

@@ -414,6 +414,8 @@ The expectation here is:
   browser gesture path: it sends Ctrl-Up/Ctrl-Down only to Codex-like foreground apps, and uses
   tmux copy-mode for normal shells so finger scrolling does not send literal `[` input or move
   shell command history
+- The terminal is sized to the bottom toolbar's rendered height, so no blank band is reserved
+  under the buttons. The home-indicator safe-area padding applies only while the keyboard is closed
 - Mobile keyboard layout uses `visualViewport` to raise the terminal stage and bottom toolbar
   above the on-screen keyboard, then refits xterm so the current prompt remains visible while
   typing. Ordinary helper buttons preserve and restore xterm focus so tapping them does not

@@ -29,7 +29,7 @@ THEME_HEAD = (
 INJECTED_CSS = """\
 <style>
 :root {
-  --pb-toolbar-h: 204px;
+  --pb-toolbar-h: 143px;
   --pb-keyboard-offset: 0px;
 }
 html, body { overflow: hidden; }
@@ -37,7 +37,7 @@ html, body { overflow: hidden; }
   position: fixed;
   top: env(safe-area-inset-top);
   right: 0;
-  bottom: calc(var(--pb-toolbar-h) + var(--pb-keyboard-offset) + env(safe-area-inset-bottom));
+  bottom: calc(var(--pb-toolbar-h) + var(--pb-keyboard-offset));
   left: 0;
   overflow: hidden;
   background: var(--bg);
@@ -64,7 +64,6 @@ html, body { overflow: hidden; }
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   bottom: var(--pb-keyboard-offset);
-  min-height: var(--pb-toolbar-h);
   padding-top: 6px;
   padding-bottom: max(6px, env(safe-area-inset-bottom));
   flex-direction: column;
@@ -72,6 +71,7 @@ html, body { overflow: hidden; }
   gap: 5px;
   border-top: 1px solid var(--border);
 }
+body.pb-keyboard-active #pb-toolbar { padding-bottom: 6px; }
 .pb-row {
   display: flex;
   align-items: center;
@@ -146,7 +146,7 @@ body.pb-sel-mode .xterm canvas {
   position: fixed;
   top: 0;
   right: 0;
-  bottom: calc(var(--pb-toolbar-h) + var(--pb-keyboard-offset) + env(safe-area-inset-bottom));
+  bottom: calc(var(--pb-toolbar-h) + var(--pb-keyboard-offset));
   left: 0;
   z-index: 10001;
   display: none;
@@ -202,9 +202,6 @@ body.pb-sel-mode .xterm canvas {
 #pb-clip-panel[data-mode="select"] [data-clip-send],
 #pb-clip-panel[data-mode="paste"] [data-clip-copy] { display: none; }
 @media (orientation: landscape) and (max-height: 400px) {
-  :root {
-    --pb-toolbar-h: 52px;
-  }
   #pb-toolbar {
     flex-direction: row;
     align-items: stretch;
@@ -508,6 +505,16 @@ WS_INTERCEPTOR = """\
       keyboardInsetTimer = null;
       updateKeyboardInset();
     });
+  }
+
+  // Reserve exactly the toolbar's rendered height so the terminal meets it.
+  function installToolbarSizer() {
+    var toolbar = document.getElementById('pb-toolbar');
+    if (!toolbar || !window.ResizeObserver) { return; }
+    new window.ResizeObserver(function () {
+      document.documentElement.style.setProperty('--pb-toolbar-h', toolbar.offsetHeight + 'px');
+      scheduleTerminalResize();
+    }).observe(toolbar, { box: 'border-box' });
   }
 
   function installKeyboardInsetHandler() {
@@ -1386,6 +1393,7 @@ WS_INTERCEPTOR = """\
 
   installTerminalTouchScroll();
   installClipTouchScroll();
+  installToolbarSizer();
   installKeyboardInsetHandler();
 
   // Pinch changes the font size on the terminal and in the select panel. The
