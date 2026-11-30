@@ -138,11 +138,15 @@ production. See `docs/dev-prod-workflow.md` for full setup and day-to-day steps.
 **Rule**: never deploy to production (`settings.env`, no `--settings` flag) from an
 untested branch. The commit deployed to prod must already have passed in dev.
 
-Quick reference:
-- Render dev configs: `scripts/render_configs.sh --settings settings.dev.env`
-- Deploy to dev: `sudo scripts/rebuild_webservices.sh --settings settings.dev.env [service]`
-- Render prod configs: `scripts/render_configs.sh`
-- Deploy to prod: `sudo scripts/rebuild_webservices.sh [service]`
+Quick reference (`<repo>` is the absolute path of this checkout; put the real path in any command
+you hand to the user):
+- Render dev configs: `/usr/bin/bash <repo>/scripts/render_configs.sh --settings <repo>/settings.dev.env`
+- Deploy to dev: `/usr/bin/sudo /usr/bin/bash <repo>/scripts/rebuild_webservices.sh --settings <repo>/settings.dev.env [service]`
+- Render prod configs: `/usr/bin/bash <repo>/scripts/render_configs.sh`
+- Deploy to prod: `/usr/bin/sudo /usr/bin/bash <repo>/scripts/rebuild_webservices.sh [service]`
+
+A hand-off that needs more than one of these goes in a single script (see the control plane's
+Sudo Boundary).
 
 ## Sudo Boundary
 
