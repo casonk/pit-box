@@ -1,0 +1,20 @@
+# Example /etc/avahi/avahi-daemon.conf for the home-side gateway that reflects
+# AirPlay discovery between the WireGuard tunnel and the isolated TV network.
+# Not yet tried on a live network. See docs/airplay-control-plane.md.
+
+[server]
+# Replace tv0 with the gateway's interface on the isolated TV network. Listing
+# only these two keeps guest and ordinary LAN multicast out.
+allow-interfaces=wg0,tv0
+# WireGuard is a point-to-point link, which avahi ignores by default.
+allow-point-to-point=yes
+use-ipv4=yes
+use-ipv6=no
+
+[publish]
+disable-publishing=yes
+
+[reflector]
+enable-reflector=yes
+# Only AirPlay is carried across; every other service stays on its own network.
+reflect-filters=_airplay._tcp.local,_raop._tcp.local
