@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- An untested example avahi reflector configuration for AirPlay discovery across the tunnel.
 - Optional xrdp/RDP remote-desktop setup for phone access over WireGuard.
 - Optional Guacamole browser gateway for iPhone Safari remote-desktop access.
 - auto-pass-backed Guacamole credential resolution and export helper.

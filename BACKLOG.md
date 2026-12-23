@@ -17,14 +17,16 @@ Mark items `[x]` when complete and move them to Done.
   of earlier pull requests, until Support garbage-collects them. The request
   is filed once for the whole portfolio from traction-control's backlog; mark
   this done when an old hash returns 404 here. Never push an old clone's
-  history back.
+  history back. **Requires human:** file (or confirm filed) the GitHub Support purge request.
 
 ## In Progress
 
 - [ ] [manual:2026-06-29] Complete AirPlay tunnel integration: establish the
   US-server-to-home-LAN route, reflect `_airplay._tcp`/`_raop._tcp` mDNS only
   between the WireGuard interface and the isolated TV network, and verify from
-  macbook-air, iphone13-mini, and iphone14-pro.
+  macbook-air, iphone13-mini, and iphone14-pro. An example reflector config is in
+  `config/avahi/`. **Requires human:** configure the live route, firewall and reflector with sudo and
+  verify from the three devices.
 
 ## Done
 
