@@ -57,3 +57,14 @@ Casting clients additionally require:
 Media should take the shortest tunnel path to the home network. The web control
 plane may live in the US, but unnecessarily hairpinning video through it adds
 latency and is not an access-control requirement.
+
+## mDNS reflector
+
+[`config/avahi/avahi-daemon.airplay.conf.example`](../config/avahi/avahi-daemon.airplay.conf.example)
+limits an avahi reflector to the tunnel and TV interfaces and to the two AirPlay
+service types. It has not been tried on a live network. Check these when you do:
+
+- avahi skips point-to-point interfaces unless `allow-point-to-point=yes`.
+- WireGuard forwards only what a peer's `AllowedIPs` covers, so mDNS multicast
+  to `224.0.0.251` may never reach the other end of the tunnel. If clients do not
+  discover the TV, this is the first thing to test.
