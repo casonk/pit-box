@@ -27,3 +27,5 @@ Mark items `[x]` when complete and move them to Done.
   macbook-air, iphone13-mini, and iphone14-pro.
 
 ## Done
+
+- [x] [manual:2026-12-23] **Run CI jobs only when relevant files change.** No change needed: CI here is short lint or validation, so a detection job would cost as much as it skips.
