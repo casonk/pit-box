@@ -226,6 +226,7 @@ https://${WEBTERM_HOSTNAME} {
 	}
 
 	encode zstd gzip
+	import portfolio_access_log
 	import portfolio_chrome /srv/portfolio-chrome
 
 	@term_ttyd path /term/token /term/ws
@@ -318,6 +319,7 @@ https://${COCKPIT_HOSTNAME} {
 	}
 
 	encode zstd gzip
+	import portfolio_access_log
 
 	reverse_proxy https://localhost:${COCKPIT_PORT} {
 		transport http {

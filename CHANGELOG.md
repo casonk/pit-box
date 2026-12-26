@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- Rendered Caddy sites import `portfolio_access_log`, so wiring-harness records their requests.
+  Apply wiring-harness first: it defines the snippet.
+
 - WebTerm sizes the terminal to the toolbar's rendered height, removing the blank band below the buttons.
 - `ttyd` and `pit-box-api` units use `Restart=always` so a clean SIGTERM no longer leaves WebTerm down.
 
