@@ -225,6 +225,7 @@ https://${REMOTE_DESKTOP_WEB_HOSTNAME} {
 	}
 
 	encode zstd gzip
+	import portfolio_access_log
 	reverse_proxy 127.0.0.1:${REMOTE_DESKTOP_WEB_PORT}
 
 	header {
